@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block content %}
+<div style="max-width: 400px; margin: 60px auto; background: var(--card-bg); padding: 30px; border-radius: var(--border-radius); border: 1px solid #ebdcd0; box-shadow: 0 4px 12px rgba(74, 59, 50, 0.03);">
+    <h3 style="text-align: center; margin-bottom: 25px;">Register New Account</h3>
+    <form action="{{ url_for('signup') }}" method="POST">
+        <label>Choose Username:</label>
+        <input type="text" name="username" required placeholder="e.g., CraftyKnitter99">
+        
+        <label>Choose Password:</label>
+        <input type="password" name="password" required placeholder="Create a secure password" style="width: 100%; padding: 10px 14px; border: 1px solid #dcd4cc; border-radius: 8px; box-sizing: border-box;">
+        
+        <button type="submit" style="width: 100%; margin-top: 25px; background-color: var(--success-color);">Create Account</button>
+    </form>
+    <p style="text-align: center; margin-top: 20px; font-size: 0.9rem; color: #70625a;">
+        Already have a profile? <a href="{{ url_for('login') }}" style="color: var(--primary-color); font-weight: bold; text-decoration: none;">Log In here</a>
+    </p>
+</div>
+{% endblock %}

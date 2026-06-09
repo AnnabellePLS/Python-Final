@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>My Active Crochet Projects</h2>
+
+<!-- Add a Project -->
+<details>
+    <summary>Start a New Project</summary>
+    <form action="{{ url_for('add_project') }}" method="POST">
+        <label>Project Name:</label>
+        <input type="text" name="name" required placeholder="e.g., Granny Square Blanket">
+        
+        <label>Pattern Reference:</label>
+        <input type="text" name="pattern_name" placeholder="e.g., YouTube Tutorial / Custom">
+        
+        <button type="submit">Add Project</button>
+    </form>
+</details>
+
+<hr>
+
+
+{% if projects %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px;">
+    {% for project in projects %}
+        <div style="border: 1px solid #ccc; padding: 15px; border-radius: 8px; background-color: var(--background-alt); display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+                <h3>{{ project.name }}</h3>
+                <p><strong>Pattern:</strong> {{ project.pattern_name if project.pattern_name else 'None Specified' }}</p>
+                <p style="font-size: 1.2rem;"><strong>Current Row:</strong> <mark>{{ project.current_row }}</mark></p>
+            </div>
+            
+            <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 10px;">
+             
+<div style="display: flex; gap: 10px; margin-top: 15px;">
+    <!-- Decrement Button (-1 Row) -->
+    <form action="{{ url_for('decrement_row', project_id=project.id) }}" method="POST" style="flex: 1; margin: 0;">
+        <button type="submit" style="width: 100%; margin-top: 0; background-color: #a3968e; color: white; padding: 10px 5px; font-size: 0.9rem;">
+            ➖ Prev Row (-1)
+        </button>
+    </form>
+
+    <!-- Increment Button (+1 Row) -->
+    <form action="{{ url_for('increment_row', project_id=project.id) }}" method="POST" style="flex: 1; margin: 0;">
+        <button type="submit" style="width: 100%; margin-top: 0; background-color: var(--success-color); color: white; padding: 10px 5px; font-size: 0.9rem;">
+            ➕ Next Row (+1)
+        </button>
+    </form>
+</div>
+
+                <!-- Delete Project Button -->
+                <form action="{{ url_for('delete_project', project_id=project.id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this project?');">
+                    <button type="submit" style="width: 100%; background-color: #d9383a; color: white; margin-bottom: 0;">Delete Project</button>
+                </form>
+            </div>
+        </div>
+    {% endfor %}
+    </div>
+{% else %}
+    <p>No active projects yet. Click above to add your first one!</p>
+{% endif %}
+{% endblock %}

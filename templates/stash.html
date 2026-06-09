@@ -1,0 +1,132 @@
+{% extends 'base.html' %} 
+{% block content %} 
+
+<h2>Yarn Stash Manager</h2> 
+
+<!-- Add New Yarn --> 
+<details open> 
+    <summary>Add New Yarn to Stash</summary> 
+    <form action="{{ url_for('add_stash') }}" method="POST" style="margin-top: 15px;"> 
+        <label>Brand / Name:</label> 
+        <input type="text" name="brand" required placeholder="e.g., Red Heart, Caron Simply Soft"> 
+        
+        <label>Colorway:</label> 
+        <input type="text" name="color" required placeholder="e.g., Soft White, Dusty Rose"> 
+        
+        <label>Yarn Weight / Type:</label> 
+        <select name="weight"> 
+            <option value="Lace (0)">Lace (Weight 0)</option> 
+            <option value="Super Fine (1)">Super Fine (Weight 1)</option> 
+            <option value="Fine (2)">Fine (Weight 2)</option> 
+            <option value="Light / DK (3)">Light / DK (Weight 3)</option> 
+            <option value="Medium / Worsted (4)" selected>Medium / Worsted (Weight 4)</option> 
+            <option value="Bulky (5)">Bulky (Weight 5)</option> 
+            <option value="Super Bulky (6)">Super Bulky (Weight 6)</option> 
+            <option value="Jumbo (7)">Jumbo (Weight 7)</option> 
+        </select> 
+        
+        <label>Quantity (Skeins):</label> 
+        <input type="number" step="0.1" name="quantity" required placeholder="e.g., 2"> 
+        <button type="submit">Add to Stash</button> 
+    </form> 
+</details> 
+
+<hr> 
+
+<!-- Search Bar --> 
+<h3>Search Inventory</h3> 
+<form action="{{ url_for('stash') }}" method="GET" style="display: flex; gap: 10px; margin-bottom: 30px;"> 
+    <input type="text" name="search" value="{{ search_query }}" placeholder="Search by brand or color..." style="flex-grow: 1;"> 
+    <button type="submit" style="margin-top: 0;">Search</button> 
+    {% if search_query %} 
+        <a href="{{ url_for('stash') }}" style="align-self: center;"><button type="button" style="margin-top: 0;">Clear</button></a> 
+    {% endif %} 
+</form> 
+
+<!-- Inventory Table --> 
+<h3>Current Yarn Inventory</h3> 
+{% if stash_items %} 
+<div style="background-color: var(--card-bg); padding: 20px; border-radius: 8px; border: 1px solid var(--border-color); box-shadow: 0 4px 6px rgba(0,0,0,0.02);"> 
+    <table style="width: 100%; border-collapse: collapse; text-align: left;"> 
+        <thead> 
+            <tr style="border-bottom: 2px solid var(--border-color);"> 
+                <th style="padding: 10px 5px;">Brand</th> 
+                <th style="padding: 10px 5px;">Color</th> 
+                <th style="padding: 10px 5px;">Weight Class</th> 
+                <th style="padding: 10px 5px;">Stock</th> 
+                <th style="padding: 10px 5px; text-align: center;">Action</th> 
+            </tr> 
+        </thead> 
+        <tbody> 
+            {% for item in stash_items %} 
+          
+            <tr id="row-view-{{ item.id }}" style="border-bottom: 1px solid var(--border-color);"> 
+                <td style="padding: 12px 5px;"><strong>{{ item.brand }}</strong></td> 
+                <td style="padding: 12px 5px;"><mark>{{ item.color }}</mark></td> 
+                <td style="padding: 12px 5px; font-size: 0.9rem;">{{ item.weight }}</td> 
+                <td style="padding: 12px 5px; font-size: 0.9rem;"> {{ item.quantity }} skein(s)</td> 
+                <td style="padding: 12px 5px; text-align: right; white-space: nowrap;"> 
+                    <button type="button" onclick="toggleEdit('{{ item.id }}')" style="background-color: var(--primary-color); color: white; padding: 6px 12px; font-size: 0.85rem; margin: 0; margin-right: 5px;"> Edit</button>
+                    <form action="{{ url_for('delete_stash', stash_id=item.id) }}" method="POST" onsubmit="return confirm('Are you sure you want to remove this yarn from your stash?');" style="margin: 0; display: inline;"> 
+                        <button type="submit" style="background-color: var(--delete-color); color: white; padding: 6px 12px; font-size: 0.85rem; margin: 0;"> Delete</button> 
+                    </form> 
+                </td> 
+            </tr> 
+
+            <!-- EDIT MODE -->
+            <tr id="row-edit-{{ item.id }}" style="border-bottom: 1px solid var(--border-color); display: none; background-color: #fcfbfa;">
+                <form action="{{ url_for('edit_stash', stash_id=item.id) }}" method="POST" style="margin: 0;">
+                    <td style="padding: 8px 5px;">
+                        <input type="text" name="brand" value="{{ item.brand }}" required style="padding: 6px; font-size: 0.9rem;">
+                    </td>
+                    <td style="padding: 8px 5px;">
+                        <input type="text" name="color" value="{{ item.color }}" required style="padding: 6px; font-size: 0.9rem;">
+                    </td>
+                    <td style="padding: 8px 5px;">
+                        <select name="weight" style="padding: 6px; font-size: 0.9rem;">
+                            <option value="Lace (0)" {% if item.weight == 'Lace (0)' %}selected{% endif %}>Lace (0)</option>
+                            <option value="Super Fine (1)" {% if item.weight == 'Super Fine (1)' %}selected{% endif %}>Super Fine (1)</option>
+                            <option value="Fine (2)" {% if item.weight == 'Fine (2)' %}selected{% endif %}>Fine (2)</option>
+                            <option value="Light / DK (3)" {% if item.weight == 'Light / DK (3)' %}selected{% endif %}>Light / DK (3)</option>
+                            <option value="Medium / Worsted (4)" {% if item.weight == 'Medium / Worsted (4)' %}selected{% endif %}>Medium / Worsted (4)</option>
+                            <option value="Bulky (5)" {% if item.weight == 'Bulky (5)' %}selected{% endif %}>Bulky (5)</option>
+                            <option value="Super Bulky (6)" {% if item.weight == 'Super Bulky (6)' %}selected{% endif %}>Super Bulky (6)</option>
+                            <option value="Jumbo (7)" {% if item.weight == 'Jumbo (7)' %}selected{% endif %}>Jumbo (7)</option>
+                        </select>
+                    </td>
+                    <td style="padding: 8px 5px;">
+                        <div style="display: flex; align-items: center; gap: 4px;">
+                            <input type="number" step="0.1" name="quantity" value="{{ item.quantity }}" required style="width: 70px; padding: 6px; font-size: 0.9rem;">
+                            <span style="font-size: 0.85rem;">skeins</span>
+                        </div>
+                    </td>
+                    <td style="padding: 8px 5px; text-align: right; white-space: nowrap;">
+                        <button type="submit" style="background-color: var(--success-color); color: white; padding: 6px 12px; font-size: 0.85rem; margin: 0; margin-right: 5px;"> Save</button>
+                        <button type="button" onclick="toggleEdit('{{ item.id }}')" style="background-color: #a3968e; color: white; padding: 6px 12px; font-size: 0.85rem; margin: 0;"> Cancel</button>
+                    </td>
+                </form>
+            </tr>
+            {% endfor %} 
+        </tbody> 
+    </table> 
+</div> 
+{% else %} 
+    <p>No yarn found. Try adjusting your search or add a new skein above!</p> 
+{% endif %} 
+
+<script>
+function toggleEdit(itemId) {
+    const viewRow = document.getElementById('row-view-' + itemId);
+    const editRow = document.getElementById('row-edit-' + itemId);
+    
+    if (viewRow.style.display === 'none') {
+        viewRow.style.display = 'table-row';
+        editRow.style.display = 'none';
+    } else {
+        viewRow.style.display = 'none';
+        editRow.style.display = 'table-row';
+    }
+}
+</script>
+
+{% endblock %}

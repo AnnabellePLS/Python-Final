@@ -1,0 +1,118 @@
+{% extends 'base.html' %} 
+{% block content %} 
+
+<h2>📚 My Pattern Gallery</h2> 
+
+<!--Save a New Pattern --> 
+<details open> 
+    <summary>Save a New Pattern Link</summary> 
+    <form action="{{ url_for('patterns') }}" method="POST" style="margin-top: 15px;"> 
+        <label>Pattern Title / Name:</label> 
+        <input type="text" name="title" required placeholder="e.g., Classic Bucket Hat, Hexagon Cardigan"> 
+        
+        <label>Category Type:</label> 
+        <select name="category"> 
+            <option value="Blankets / Pillows">Blankets / Pillows</option> 
+            <option value="Clothing / Sweaters" selected>Clothing / Sweaters</option> 
+            <option value="Hats / Scarves / Mittens">Hats / Scarves / Mittens</option> 
+            <option value="Amigurumi / Plushies">Amigurumi / Plushies</option> 
+            <option value="Bags / Accessories">Bags / Accessories</option> 
+            <option value="Other Utility">Other Utility</option> 
+        </select> 
+        
+        <label>Website Link / URL:</label> 
+        <input type="url" name="url_link" required placeholder="https://example.com"> 
+        
+        <label>Pattern Image URL (Optional):</label> 
+        <input type="url" name="image_url" placeholder="Paste a link to a picture from the web..."> 
+        <button type="submit">Save Pattern</button> 
+    </form> 
+</details> 
+
+<hr> 
+
+<!-- Display Patterns --> 
+<h3>Saved Resource Collection</h3> 
+{% if patterns %} 
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px;"> 
+        {% for pattern in patterns %} 
+            
+            
+            <div id="pattern-view-{{ pattern.id }}" style="border: 1px solid #ccc; padding: 15px; border-radius: 8px; background-color: var(--background-alt); display: flex; flex-direction: column; justify-content: space-between;"> 
+                <div> 
+                    <!-- Pattern Image --> 
+                    <div style="width: 100%; height: 180px; overflow: hidden; border-radius: 6px; margin-bottom: 12px; background-color: #eee;"> 
+                        <img src="{{ pattern.image_url }}" alt="Pattern preview" style="width: 100%; height: 100%; object-fit: cover;"> 
+                    </div> 
+                    <h4>{{ pattern.title }}</h4> 
+                    <p><strong>Category:</strong> <mark style="display: inline-block;">{{ pattern.category }}</mark></p> 
+                </div> 
+                <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 10px;"> 
+                    <!-- Link button --> 
+                    <a href="{{ pattern.url_link }}" target="_blank" rel="noopener noreferrer" style="text-decoration: none;"> 
+                        <button type="button" style="width: 100%; background-color: #0076d6; color: white; margin-bottom: 0;">Open External Link</button> 
+                    </a> 
+                    
+                    <!-- Edit & Delete -->
+                    <div style="display: flex; gap: 8px;">
+                        <button type="button" onclick="togglePatternEdit('{{ pattern.id }}')" style="flex: 1; background-color: var(--primary-color); color: white; margin-top: 0;">Edit</button>
+                        
+                        <form action="{{ url_for('delete_pattern', pattern_id=pattern.id) }}" method="POST" onsubmit="return confirm('Are you sure you want to remove this pattern?');" style="flex: 1; margin: 0;"> 
+                            <button type="submit" style="width: 100%; background-color: #d9383a; color: white; margin-top: 0;">Delete</button> 
+                        </form> 
+                    </div>
+                </div> 
+            </div> 
+
+            <div id="pattern-edit-{{ pattern.id }}" style="border: 1px solid #ccc; padding: 15px; border-radius: 8px; background-color: #fcfbfa; display: none; flex-direction: column; justify-content: space-between;">
+                <form action="{{ url_for('edit_pattern', pattern_id=pattern.id) }}" method="POST" style="margin: 0; display: flex; flex-direction: column; height: 100%; justify-content: space-between;">
+                    <div>
+                        <label style="display: block; font-weight: bold; margin-bottom: 4px; font-size: 0.85rem;">Pattern Title:</label>
+                        <input type="text" name="title" value="{{ pattern.title }}" required style="margin-bottom: 10px;">
+                        
+                        <label style="display: block; font-weight: bold; margin-bottom: 4px; font-size: 0.85rem;">Category Type:</label>
+                        <select name="category" style="margin-bottom: 10px;"> 
+                            <option value="Blankets / Pillows" {% if pattern.category == 'Blankets / Pillows' %}selected{% endif %}>Blankets / Pillows</option> 
+                            <option value="Clothing / Sweaters" {% if pattern.category == 'Clothing / Sweaters' %}selected{% endif %}>Clothing / Sweaters</option> 
+                            <option value="Hats / Scarves / Mittens" {% if pattern.category == 'Hats / Scarves / Mittens' %}selected{% endif %}>Hats / Scarves / Mittens</option> 
+                            <option value="Amigurumi / Plushies" {% if pattern.category == 'Amigurumi / Plushies' %}selected{% endif %}>Amigurumi / Plushies</option> 
+                            <option value="Bags / Accessories" {% if pattern.category == 'Bags / Accessories' %}selected{% endif %}>Bags / Accessories</option> 
+                            <option value="Other Utility" {% if pattern.category == 'Other Utility' %}selected{% endif %}>Other Utility</option> 
+                        </select> 
+                        
+                        <label style="display: block; font-weight: bold; margin-bottom: 4px; font-size: 0.85rem;">Website Link / URL:</label>
+                        <input type="url" name="url_link" value="{{ pattern.url_link }}" required style="margin-bottom: 10px;">
+                        
+                        <label style="display: block; font-weight: bold; margin-bottom: 4px; font-size: 0.85rem;">Image URL:</label>
+                        <input type="url" name="image_url" value="{{ pattern.image_url }}" style="margin-bottom: 10px;">
+                    </div>
+                    
+                    <div style="display: flex; gap: 8px; margin-top: 15px;">
+                        <button type="submit" style="flex: 1; background-color: var(--success-color); color: white; margin-top: 0;">Save</button>
+                        <button type="button" onclick="togglePatternEdit('{{ pattern.id }}')" style="flex: 1; background-color: #a3968e; color: white; margin-top: 0;">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+        {% endfor %} 
+    </div> 
+{% else %} 
+    <p>No patterns saved in your collection yet. Log your first tutorial reference link above!</p> 
+{% endif %} 
+
+<script>
+function togglePatternEdit(patternId) {
+    const viewCard = document.getElementById('pattern-view-' + patternId);
+    const editCard = document.getElementById('pattern-edit-' + patternId);
+    
+    if (viewCard.style.display === 'none') {
+        viewCard.style.display = 'flex';
+        editCard.style.display = 'none';
+    } else {
+        viewCard.style.display = 'none';
+        editCard.style.display = 'flex';
+    }
+}
+</script>
+
+{% endblock %}
